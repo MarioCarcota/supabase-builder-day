@@ -198,9 +198,14 @@ export function Courtroom() {
     <main className={styles.courtroom}>
       <div className={styles.page}>
         <header className={styles.masthead}>
-          <a href="#main-heading" className={styles.wordmark}>
+          <button
+            type="button"
+            className={styles.wordmark}
+            disabled={busy}
+            onClick={() => setActivePanel("welcome")}
+          >
             AI SLOP COURTROOM<span>A court of questionable jurisdiction.</span>
-          </a>
+          </button>
           <section className={styles.account} aria-label="GitHub account">
             {!authReady ? (
               <p>Checking sign-in…</p>
@@ -278,9 +283,11 @@ export function Courtroom() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => setActivePanel(user ? "evidence" : "welcome")}
+            onClick={() =>
+              setActivePanel(result ? null : user ? "evidence" : "welcome")
+            }
           >
-            Approach the bench
+            {result ? "Read last verdict" : "Approach the bench"}
           </button>
           <button
             type="button"
@@ -331,7 +338,7 @@ export function Courtroom() {
             </button>
           </section>
         )}
-        {error && (
+        {error && activePanel !== "evidence" && (
           <p className={styles.error} role="alert">
             {error}
           </p>
@@ -353,6 +360,14 @@ export function Courtroom() {
             >
               Back to court ×
             </button>
+            {error && (
+              <p
+                className={`${styles.error} ${styles.panelError}`}
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
             <fieldset disabled={busy || !authReady || !user}>
               <legend>
                 <span className={styles.eyebrow}>Exhibit A</span>Enter the

@@ -70,7 +70,7 @@ export function publicJudgeResult(data: unknown): Record<string, Json> {
     "one_liner",
     "created_at",
   ]
-  const publicResult = Object.fromEntries(
+  const publicResult: Record<string, Json> = Object.fromEntries(
     fields
       .filter((field) => field in result)
       .map((field) => [field, result[field]!])

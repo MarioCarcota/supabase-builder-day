@@ -170,6 +170,49 @@ Deno.test("judge saves and returns a zero fine when a case is dismissed", async 
   })
 })
 
+Deno.test("judge saves guest cases without looking up a user for API key bearers", async () => {
+  const calls: string[] = []
+  await withMockFetch(async (input, init) => {
+    const url = new URL(input.toString())
+    calls.push(url.pathname)
+    if (url.hostname === "openrouter.ai") return toolResponse({ ...publicVerdict, ...privateNote })
+    if (url.pathname === "/rest/v1/cases") {
+      strictEqual(JSON.parse(String(init?.body)).user_id, null)
+      return Response.json({ id: "guest-case" })
+    }
+    if (url.pathname === "/rest/v1/judge_notes") return new Response(null, { status: 201 })
+    throw new Error(`Unexpected request: ${url}`)
+  }, async () => {
+    for (const [token, apiKey] of [["legacy.anon.key", "legacy.anon.key"], ["sb_publishable_example", null]]) {
+      const submission = request({ category: "code", evidence_text: "Evidence" }, `Bearer ${token}`)
+      if (apiKey) submission.headers.set("apikey", apiKey)
+      const response = await handleJudge(submission)
+      strictEqual(response.status, 200)
+      strictEqual((await response.json()).id, "guest-case")
+    }
+    deepStrictEqual(calls, [
+      "/api/v1/chat/completions", "/rest/v1/cases", "/rest/v1/judge_notes",
+      "/api/v1/chat/completions", "/rest/v1/cases", "/rest/v1/judge_notes",
+    ])
+  })
+})
+
+Deno.test("judge rejects an invalid user JWT", async () => {
+  const calls: string[] = []
+  await withMockFetch(async (input) => {
+    const url = new URL(input.toString())
+    calls.push(url.pathname)
+    return Response.json({ message: "Invalid JWT" }, { status: 401 })
+  }, async () => {
+    const submission = request({ category: "code", evidence_text: "Evidence" }, "Bearer invalid.user.jwt")
+    submission.headers.set("apikey", "sb_publishable_example")
+    const response = await handleJudge(submission)
+    strictEqual(response.status, 401)
+    deepStrictEqual(await response.json(), { error: "Invalid authorization" })
+    deepStrictEqual(calls, ["/auth/v1/user"])
+  })
+})
+
 Deno.test("judge supports browser preflight and reports a missing key", async () => {
   await withMockFetch(() => Promise.reject(new Error("Unexpected fetch")), async () => {
     Deno.env.delete("OPENROUTER_API_KEY")

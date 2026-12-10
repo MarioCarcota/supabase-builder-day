@@ -173,9 +173,13 @@ export async function handleJudge(request: Request): Promise<Response> {
     if (authorization) {
       const token = /^Bearer (\S+)$/i.exec(authorization)?.[1]
       if (!token) throw new RequestError(401, "Invalid authorization")
-      const { data, error } = await db.auth.getUser(token)
-      if (error || !data.user) throw new RequestError(401, "Invalid authorization")
-      userId = data.user.id
+      const isGuestKey = token === request.headers.get("apikey") ||
+        token.startsWith("sb_publishable_")
+      if (!isGuestKey) {
+        const { data, error } = await db.auth.getUser(token)
+        if (error || !data.user) throw new RequestError(401, "Invalid authorization")
+        userId = data.user.id
+      }
     }
 
     const sourceUrl = typeof body.source_url === "string" ? body.source_url.trim() : ""

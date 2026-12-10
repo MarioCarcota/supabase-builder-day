@@ -20,8 +20,8 @@ export async function githubRepositoryEvidence(
   }
   const tree = JSON.parse(await read(new URL(`${api}/git/trees/HEAD?recursive=1`), 1_000_000))
   if (!Array.isArray(tree.tree)) throw new Error("Could not read the repository source tree")
-  const files = tree.tree.filter((file: { type?: string; path?: string; size?: number; sha?: string }) =>
-    file.type === "blob" && typeof file.path === "string" &&
+  const files = tree.tree.filter((file: { type?: string; mode?: string; path?: string; size?: number; sha?: string }) =>
+    file.type === "blob" && file.mode !== "120000" && typeof file.path === "string" &&
     typeof file.sha === "string" && /^[a-f\d]{40}$/.test(file.sha) &&
     typeof file.size === "number" && file.size > 0 && file.size <= 200_000 &&
     /\.(?:tsx?|jsx?|py|go|rs|java|rb|php|cs|cpp|c|h|swift|kt|vue|svelte|sql|sh|css|html)$/i.test(file.path) &&
@@ -46,5 +46,6 @@ export async function githubRepositoryEvidence(
     }
   }))
   if (!samples.some(Boolean)) throw new Error("No readable source files found. Paste code or a GitHub file URL instead.")
-  return `Public repository ${owner}/${repo}. Representative source excerpts only; not a complete repository audit.${samples.join("")}`.slice(0, 8_000)
+  // UTF-16 excerpt/total boundaries can split an emoji; PostgreSQL rejects lone surrogates.
+  return `Public repository ${owner}/${repo}. Representative source excerpts only; not a complete repository audit.${samples.join("")}`.slice(0, 8_000).toWellFormed()
 }

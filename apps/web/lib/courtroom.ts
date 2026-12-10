@@ -7,6 +7,7 @@ export interface EvidenceInput {
   evidence_text?: string
   source_url?: string
   evidence_image_base64?: string
+  evidence_image_url?: string
 }
 
 export function buildJudgeRequest(input: EvidenceInput, priorCount: number) {
@@ -37,7 +38,12 @@ export function buildJudgeRequest(input: EvidenceInput, priorCount: number) {
       ? { evidence_text: input.evidence_text.trim() }
       : {}),
     ...(input.category === "design"
-      ? { evidence_image_base64: input.evidence_image_base64 }
+      ? {
+          evidence_image_base64: input.evidence_image_base64,
+          ...(input.evidence_image_url
+            ? { evidence_image_url: input.evidence_image_url }
+            : {}),
+        }
       : {}),
   }
 }
@@ -95,7 +101,8 @@ export function publicJudgeResult(data: unknown): Record<string, Json> {
 
 export async function submitCase(
   supabase: SupabaseClient<Database>,
-  input: EvidenceInput
+  input: EvidenceInput,
+  designImage?: File
 ) {
   // Validate locally before making any requests, then re-check the actual identity.
   buildJudgeRequest(input, 0)
@@ -113,8 +120,15 @@ export async function submitCase(
   if (countError)
     throw new Error(`Could not check your prior cases: ${countError.message}`)
 
+  const imageUrl =
+    input.category === "design" && designImage
+      ? await uploadDesignEvidence(supabase, designImage, user.id)
+      : undefined
   const { data, error } = await supabase.functions.invoke("judge", {
-    body: buildJudgeRequest(input, count ?? 0),
+    body: buildJudgeRequest(
+      { ...input, ...(imageUrl ? { evidence_image_url: imageUrl } : {}) },
+      count ?? 0
+    ),
   })
   if (error) {
     let message = error.message
@@ -126,4 +140,30 @@ export async function submitCase(
   }
   // The judge is the only writer: cases intentionally has no client INSERT policy.
   return publicJudgeResult(data)
+}
+
+export async function uploadDesignEvidence(
+  supabase: SupabaseClient<Database>,
+  image: File,
+  userId: string
+) {
+  const extensions: Record<string, string> = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "image/gif": "gif",
+  }
+  const extension = extensions[image.type]
+  if (!extension || !image.size || image.size > 5 * 1024 * 1024) {
+    throw new Error("Choose a PNG, JPEG, WebP, or GIF screenshot under 5 MB.")
+  }
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`
+  const bucket = supabase.storage.from("evidence")
+  const { error } = await bucket.upload(path, image, {
+    contentType: image.type,
+    upsert: false,
+  })
+  if (error)
+    throw new Error(`Could not upload your screenshot: ${error.message}`)
+  return bucket.getPublicUrl(path).data.publicUrl
 }

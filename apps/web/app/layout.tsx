@@ -13,20 +13,20 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "AI Slop Courtroom | Put Your Code on Trial",
+  title: "AI Slop Courtroom | Put Your App on Trial",
   description:
-    "Submit a repository to AI Slop Courtroom for an AI-usage verdict, a clear sentence, and practical fixes for the code that needs attention.",
+    "Submit a repository to AI Slop Courtroom for an AI slop verdict, a clear sentence, and practical fixes for the code that needs attention.",
   openGraph: {
-    title: "AI Slop Courtroom | Put Your Code on Trial",
+    title: "AI Slop Courtroom | Put Your App on Trial",
     description:
-      "Submit a repository for an AI-usage verdict, a clear sentence, and practical fixes.",
+      "Submit a repository for an AI slop verdict, a clear sentence, and practical fixes.",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "AI Slop Courtroom | Put Your Code on Trial",
+    title: "AI Slop Courtroom | Put Your App on Trial",
     description:
-      "Submit a repository for an AI-usage verdict, a clear sentence, and practical fixes.",
+      "Submit a repository for an AI slop verdict, a clear sentence, and practical fixes.",
   },
 }
 

@@ -153,34 +153,33 @@ export async function handleJudge(request: Request): Promise<Response> {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405)
 
   try {
-    const apiKey = Deno.env.get("OPENROUTER_API_KEY")
+    const signInRequired = "Sign in with GitHub to face the judge"
+    const token = /^Bearer (\S+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1]
+    if (!token || token === request.headers.get("apikey") || token.startsWith("sb_publishable_")) {
+      throw new RequestError(401, signInRequired)
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
-    if (!apiKey) throw new RequestError(500, "OPENROUTER_API_KEY is not configured")
     if (!supabaseUrl || !serviceKey) {
       throw new RequestError(500, "Supabase service role credentials are not configured")
     }
+    const db = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data: authData, error: authError } = await db.auth.getUser(token)
+    if (authError || !authData.user || authData.user.is_anonymous) {
+      throw new RequestError(401, signInRequired)
+    }
+    const userId = authData.user.id
+
+    const apiKey = Deno.env.get("OPENROUTER_API_KEY")
+    if (!apiKey) throw new RequestError(500, "OPENROUTER_API_KEY is not configured")
     const body = await request.json().catch(() => null)
     if (!isRecord(body) || !isCategory(body.category)) {
       throw new RequestError(400, "Provide a category of code, design, or text")
     }
     const category = body.category
-    const db = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    })
-    let userId: string | null = null
-    const authorization = request.headers.get("Authorization")
-    if (authorization) {
-      const token = /^Bearer (\S+)$/i.exec(authorization)?.[1]
-      if (!token) throw new RequestError(401, "Invalid authorization")
-      const isGuestKey = token === request.headers.get("apikey") ||
-        token.startsWith("sb_publishable_")
-      if (!isGuestKey) {
-        const { data, error } = await db.auth.getUser(token)
-        if (error || !data.user) throw new RequestError(401, "Invalid authorization")
-        userId = data.user.id
-      }
-    }
 
     const sourceUrl = typeof body.source_url === "string" ? body.source_url.trim() : ""
     const image = category === "design" ? imageDataUrl(body.evidence_image_base64) : undefined

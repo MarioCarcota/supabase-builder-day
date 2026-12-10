@@ -45,6 +45,12 @@ export function Courtroom() {
   const [live, setLive] = useState(false)
   const loadSequence = useRef(0)
 
+  function openPanel(panel: typeof activePanel) {
+    // An evidence rejection belongs to that attempt, not another courtroom station.
+    setError("")
+    setActivePanel(panel)
+  }
+
   const loadCases = useCallback(async () => {
     const sequence = ++loadSequence.current
     try {
@@ -210,7 +216,7 @@ export function Courtroom() {
             type="button"
             className={styles.wordmark}
             disabled={busy}
-            onClick={() => setActivePanel("welcome")}
+            onClick={() => openPanel("welcome")}
           >
             AI SLOP COURTROOM<span>A court of questionable jurisdiction.</span>
           </button>
@@ -284,7 +290,7 @@ export function Courtroom() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => setActivePanel("hall")}
+            onClick={() => openPanel("hall")}
           >
             Hall of Shame
           </button>
@@ -292,7 +298,7 @@ export function Courtroom() {
             type="button"
             disabled={busy}
             onClick={() =>
-              setActivePanel(result ? null : user ? "evidence" : "welcome")
+              openPanel(result ? null : user ? "evidence" : "welcome")
             }
           >
             {result ? "Read last verdict" : "Approach the bench"}
@@ -300,7 +306,7 @@ export function Courtroom() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => setActivePanel("evidence")}
+            onClick={() => openPanel("evidence")}
           >
             Evidence board
           </button>
@@ -320,7 +326,7 @@ export function Courtroom() {
               <button
                 className={styles.submitButton}
                 type="button"
-                onClick={() => setActivePanel("evidence")}
+                onClick={() => openPanel("evidence")}
               >
                 Choose your evidence <span aria-hidden="true">→</span>
               </button>
@@ -340,7 +346,7 @@ export function Courtroom() {
             <button
               className={styles.quietButton}
               type="button"
-              onClick={() => setActivePanel("hall")}
+              onClick={() => openPanel("hall")}
             >
               Just here to watch? Visit the Hall of Shame
             </button>
@@ -363,7 +369,7 @@ export function Courtroom() {
               className={styles.panelClose}
               type="button"
               disabled={busy}
-              onClick={() => setActivePanel("welcome")}
+              onClick={() => openPanel("welcome")}
               aria-label="Close evidence board"
             >
               Back to court ×
@@ -497,7 +503,7 @@ export function Courtroom() {
               <button
                 className={styles.panelClose}
                 type="button"
-                onClick={() => setActivePanel("welcome")}
+                onClick={() => openPanel("welcome")}
               >
                 Back to court ×
               </button>
@@ -563,7 +569,7 @@ export function Courtroom() {
           <button
             className={styles.panelClose}
             type="button"
-            onClick={() => setActivePanel("welcome")}
+            onClick={() => openPanel("welcome")}
           >
             Back to court ×
           </button>

@@ -1,0 +1,1234 @@
+.courtroom {
+  --ink: #242039;
+  --muted: #655e72;
+  --red: #aa2d22;
+  --line: #cbc3b3;
+  min-height: 100svh;
+  background: #f1ecf3;
+  color: var(--ink);
+  color-scheme: light;
+  padding: 0 clamp(20px, 5vw, 80px);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 100px;
+  border-bottom: 2px solid var(--ink);
+}
+.wordmark {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.045em;
+  text-decoration: none;
+}
+.wordmark span {
+  display: block;
+  margin-top: 5px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+}
+.identity {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.courtroom button {
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.courtroom button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.courtroom :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.loginButton {
+  padding: 12px 16px;
+  background: var(--ink);
+  color: #fffaf0;
+  font-weight: 700;
+  font-size: 12px;
+  border: 1px solid var(--ink);
+}
+.loginButton span {
+  margin-left: 14px;
+}
+.loginButton:hover:not(:disabled) {
+  background: var(--red);
+}
+.quietButton {
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 12px;
+}
+.quietButton:hover {
+  color: var(--red);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 30px;
+  align-items: center;
+  padding: 42px 0;
+}
+.heroCopy {
+  min-width: 0;
+}
+.heroCopy > .eyebrow {
+  color: var(--red);
+  margin-bottom: 20px;
+}
+.heroCopy > p:not(.eyebrow) {
+  margin-top: 24px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13px;
+}
+.heroLink {
+  display: inline-flex;
+  gap: 22px;
+  margin-top: 24px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.courtScene {
+  position: relative;
+  height: 400px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 #c9bfd5;
+  background: #dca3cc url("/court/courtroom.webp") center / cover;
+  image-rendering: pixelated;
+}
+.courtScene img {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+}
+.sceneJudge {
+  width: 56%;
+  left: 22%;
+  bottom: 17%;
+}
+.sceneGallery {
+  width: 37%;
+  left: -4%;
+  bottom: -2%;
+}
+.sceneBoard {
+  width: 17%;
+  right: 2%;
+  bottom: 12%;
+}
+.sceneLabel {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 8px 10px;
+  background: var(--ink);
+  color: #fff8e8;
+  font:
+    9px var(--font-mono),
+    monospace;
+  letter-spacing: 0.08em;
+}
+.judgeName {
+  position: absolute;
+  bottom: 12px;
+  left: 36%;
+  right: 6%;
+  padding: 9px 6px;
+  background: #252037;
+  color: #fff1ce;
+  text-align: center;
+  font:
+    8px/1.6 var(--font-mono),
+    monospace;
+}
+.judgeName small {
+  font-size: 7px;
+  color: #dbcae7;
+}
+.judgePortrait {
+  width: 155px;
+  height: 150px;
+  object-fit: contain;
+  margin: 0 auto 24px;
+  image-rendering: pixelated;
+}
+.judgeReaction {
+  width: 260px;
+  height: 170px;
+  object-fit: contain;
+  margin-bottom: 18px;
+  image-rendering: pixelated;
+  animation: preside 1.2s ease-in-out infinite alternate;
+}
+.verdictReaction {
+  display: block;
+  width: 190px;
+  height: 135px;
+  object-fit: contain;
+  margin: 20px auto 0;
+  image-rendering: pixelated;
+}
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  text-transform: uppercase;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+.hero > .eyebrow {
+  color: var(--red);
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(46px, 5vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+.hero h1 span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.06em;
+}
+.hero > p:last-child {
+  margin-top: 24px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+.trialGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+.evidenceForm {
+  background: #f8f4eb;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid var(--line);
+}
+.evidenceForm fieldset {
+  min-width: 0;
+}
+.evidenceForm legend {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  margin-bottom: 28px;
+}
+.evidenceForm legend span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--red);
+}
+.formRow {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 14px;
+}
+.field {
+  margin-bottom: 20px;
+}
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.field :is(input, select, textarea) {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px;
+  font-size: 12px;
+  background: #fffdf7;
+  color: var(--ink);
+  min-height: 44px;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 170px;
+  font-family: var(--font-mono), monospace;
+  line-height: 1.7;
+}
+.field :is(input, textarea)::placeholder {
+  color: #827e75;
+}
+.evidenceForm fieldset:disabled .field {
+  opacity: 0.65;
+}
+.formNote {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.submitButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 17px 20px;
+  color: #fffaf0;
+  background: var(--red);
+  font-weight: 700;
+  font-size: 14px;
+}
+.submitButton:hover:not(:disabled) {
+  background: #852117;
+}
+.signInNote {
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 11px;
+  margin-top: 16px;
+}
+.error {
+  background: #fff3ed;
+  color: #84251b;
+  border: 1px solid #aa2d22;
+  padding: 15px 20px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bench {
+  min-width: 0;
+  display: grid;
+  background: #262139;
+  color: #f2ecde;
+  border: 1px solid #262139;
+}
+.emptyBench,
+.allRise {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 38px 25px;
+  min-height: 520px;
+}
+.seal {
+  font-family: Georgia, serif;
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 30px;
+  color: #c4b99f;
+  border: 1px solid #6a6b5a;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.emptyBench .eyebrow,
+.allRise .eyebrow {
+  color: #c4b99f;
+}
+.emptyBench h2 {
+  margin-top: 20px;
+  font:
+    italic 38px/1.15 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.emptyBench > p:not(.eyebrow),
+.allRise > p:not(.eyebrow) {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 24px;
+  color: #c4b99f;
+}
+.emptyBench .benchFootnote {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px !important;
+  margin-top: 45px !important;
+  color: #a6a895 !important;
+}
+.allRise h2 {
+  font-size: clamp(40px, 5.5vw, 76px);
+  font-weight: 900;
+  line-height: 1;
+  margin-top: 22px;
+  letter-spacing: -0.06em;
+}
+.allRise .seal {
+  animation: preside 1.2s ease-in-out infinite alternate;
+}
+.loadingRule {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 90px;
+  height: 2px;
+  background: #55584a;
+  margin-top: 40px;
+}
+.loadingRule::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 2px;
+  background: #e9dfc4;
+  animation: deliberate 1.2s ease-in-out infinite alternate;
+}
+.verdict {
+  background: #fbf7ec;
+  color: var(--ink);
+  padding: clamp(22px, 3vw, 36px);
+  overflow: hidden;
+}
+.verdictTop {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.verdictTop .eyebrow {
+  color: var(--red);
+}
+.caseNumber {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-top: 3px;
+  color: var(--muted);
+}
+.resultSummary {
+  font:
+    italic 26px/1.25 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+}
+.charges {
+  margin: 12px 0 16px;
+  list-style: none;
+}
+.charges li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  animation: indict 0.35s ease-out both;
+  animation-delay: calc(var(--charge-order) * 150ms);
+}
+.chargeNumber {
+  font-family: var(--font-mono), monospace;
+  color: var(--red);
+  font-size: 11px;
+}
+.stamp {
+  width: fit-content;
+  max-width: 100%;
+  margin: 30px auto;
+  border: 5px double currentColor;
+  color: var(--red);
+  padding: 8px 18px;
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  transform: rotate(-7deg);
+  animation: stamp 0.4s cubic-bezier(0.2, 0.7, 0.3, 1.1) 0.55s both;
+  text-align: center;
+}
+.dismissed {
+  color: #356340;
+  font-size: clamp(28px, 3.5vw, 48px);
+}
+.sentence {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.sentence > p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 20px;
+  overflow-wrap: anywhere;
+}
+.fine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.fineNote {
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 5px;
+}
+.fine strong {
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(27px, 3vw, 42px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.07em;
+}
+.precedent {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 10px;
+  color: var(--muted);
+}
+.hall {
+  margin-top: 70px;
+}
+.hallHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+}
+.hallHeader h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.hallHeader h2 span {
+  color: var(--red);
+}
+.hallControls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.liveStatus {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  color: var(--muted);
+}
+.liveStatus > span {
+  width: 6px;
+  height: 6px;
+  background: #9a7022;
+  border-radius: 100%;
+}
+.liveStatus > span[data-live="true"] {
+  background: #527247;
+}
+.hallNote {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 14px 0 24px;
+}
+.hallEmpty {
+  text-align: center;
+  padding: 45px 20px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.hallEmpty strong {
+  display: block;
+  font:
+    italic 24px Georgia,
+    serif;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.leaderboardLabels {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) 150px;
+  gap: 20px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 9px;
+  font-family: var(--font-mono), monospace;
+}
+.leaderboardLabels span:last-child {
+  text-align: right;
+}
+.leaderboard {
+  list-style: none;
+}
+.leaderboardRow {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) 150px;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.rank {
+  font:
+    italic 30px/1 Georgia,
+    serif;
+  color: #898273;
+  padding-top: 4px;
+}
+.leaderboardRow:first-child .rank {
+  color: var(--red);
+}
+.caseRecord {
+  display: flex;
+  gap: 18px;
+  min-width: 0;
+}
+.caseCopy {
+  min-width: 0;
+}
+.caseTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.caseTitle h3 {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.category {
+  font:
+    8px var(--font-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  text-transform: uppercase;
+}
+.oneLiner {
+  font:
+    italic 15px/1.5 Georgia,
+    serif;
+  color: var(--muted);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.caseDetails {
+  font-size: 10px;
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.caseDetails summary {
+  cursor: pointer;
+}
+.caseDetails p {
+  padding-top: 7px;
+}
+.rowFine {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 23px;
+  font-weight: 500;
+  text-align: right;
+  letter-spacing: -0.06em;
+  padding-top: 2px;
+}
+.thumbnail {
+  width: 76px;
+  height: 68px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  padding: 30px 0;
+  margin-top: 60px;
+  border-top: 2px solid var(--ink);
+  font-size: 9px;
+  color: var(--muted);
+}
+.footer span {
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.staticFine {
+  display: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+@keyframes preside {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes deliberate {
+  from {
+    transform: translateX(-25px);
+  }
+  to {
+    transform: translateX(90px);
+  }
+}
+@keyframes indict {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+@media (max-width: 820px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .courtScene {
+    height: 360px;
+  }
+  .trialGrid {
+    grid-template-columns: 1fr;
+  }
+  .emptyBench,
+  .allRise {
+    min-height: 360px;
+  }
+  .hero {
+    padding-top: 38px;
+  }
+  .hall {
+    margin-top: 45px;
+  }
+  .hallHeader {
+    align-items: start;
+  }
+  .hallControls {
+    flex-direction: column;
+    align-items: end;
+    gap: 4px;
+    padding-top: 5px;
+  }
+  .leaderboardRow,
+  .leaderboardLabels {
+    grid-template-columns: 34px minmax(0, 1fr) 100px;
+    gap: 12px;
+  }
+  .rowFine {
+    font-size: 19px;
+  }
+  .thumbnail {
+    width: 56px;
+    height: 56px;
+  }
+  .caseRecord {
+    gap: 10px;
+  }
+  .stamp {
+    font-size: 64px;
+  }
+  .dismissed {
+    font-size: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .courtScene {
+    height: 260px;
+  }
+  .sceneLabel {
+    font-size: 8px;
+    top: 9px;
+    left: 9px;
+  }
+  .judgeName {
+    left: 30%;
+    right: 3%;
+    font-size: 7px;
+    bottom: 7px;
+  }
+  .judgeName small {
+    font-size: 6px;
+  }
+  .masthead {
+    min-height: 85px;
+    gap: 12px;
+  }
+  .wordmark {
+    font-size: 10px;
+  }
+  .wordmark span {
+    font-size: 10px;
+    max-width: 140px;
+  }
+  .loginButton {
+    font-size: 10px;
+    padding: 11px 10px;
+  }
+  .loginButton span {
+    display: none;
+  }
+  .identity {
+    max-width: 85px;
+    font-size: 10px;
+  }
+  .account {
+    gap: 7px;
+  }
+  .hero h1 {
+    font-size: 47px;
+  }
+  .hero > p:last-child {
+    font-size: 12px;
+  }
+  .desktopBreak {
+    display: none;
+  }
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .hallHeader h2 {
+    font-size: 34px;
+  }
+  .hallHeader .eyebrow {
+    max-width: 170px;
+  }
+  .liveStatus {
+    max-width: 100px;
+    font-size: 8px;
+    line-height: 1.6;
+  }
+  .leaderboardRow,
+  .leaderboardLabels {
+    grid-template-columns: 24px minmax(0, 1fr) 78px;
+    gap: 8px;
+  }
+  .rowFine {
+    font-size: 15px;
+  }
+  .rank {
+    font-size: 23px;
+  }
+  .caseTitle h3 {
+    font-size: 13px;
+  }
+  .caseRecord {
+    flex-direction: column;
+  }
+  .oneLiner {
+    font-size: 13px;
+  }
+  .footer {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    line-height: 1.6;
+  }
+  .verdictTop {
+    flex-direction: column;
+  }
+}
+/* The courtroom is the interface: stations open in-scene, never below a landing page. */
+.courtroom {
+  min-height: 100svh;
+  padding: 0;
+  background: #322941;
+}
+.courtroom [hidden] {
+  display: none !important;
+}
+.page {
+  max-width: none;
+  min-height: 100svh;
+  isolation: isolate;
+}
+.masthead {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 76px;
+  padding: 12px 28px;
+  border: 0;
+  color: #fff4d9;
+  background: linear-gradient(#201b35e8, #201b3500);
+}
+.wordmark {
+  text-shadow: 2px 2px #21172e;
+}
+.loginButton {
+  background: #fff0c7;
+  color: #2c2341;
+  border: 3px solid #30203d;
+  box-shadow: 3px 3px #30203d;
+}
+.hero {
+  display: block;
+  padding: 0;
+}
+.courtScene {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100svh;
+  border: 0;
+  box-shadow: none;
+  background-position: center;
+}
+.sceneLabel {
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+}
+.sceneJudge {
+  width: min(45vw, 650px);
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+}
+.sceneGallery {
+  width: min(30vw, 420px);
+  left: -3%;
+  bottom: 3%;
+}
+.sceneBoard {
+  width: min(15vw, 205px);
+  right: 4%;
+  bottom: 17%;
+}
+.judgeName {
+  left: 50%;
+  right: auto;
+  bottom: 13%;
+  transform: translateX(-50%);
+  min-width: 240px;
+}
+.worldControls {
+  position: fixed;
+  z-index: 4;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.worldControls button {
+  padding: 12px 18px;
+  font:
+    700 11px var(--font-mono),
+    monospace;
+  color: #fff0cc;
+  background: #30233f;
+  border: 3px solid #ffd28d;
+  box-shadow: 4px 4px #26172e;
+}
+.worldControls button:hover:not(:disabled) {
+  background: #613e71;
+  transform: translateY(-2px);
+}
+.welcomeDialogue {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 40px));
+  padding: 24px 28px;
+  border: 4px solid #32213d;
+  box-shadow:
+    7px 7px #32213d80,
+    inset 0 0 0 3px #e8cba0;
+  background: #fff6dc;
+  text-align: center;
+}
+.welcomeDialogue h1 {
+  font:
+    900 clamp(22px, 3vw, 30px)/1.2 var(--font-mono),
+    monospace;
+  letter-spacing: -0.06em;
+  margin: 9px 0;
+}
+.welcomeDialogue > p:not(.eyebrow) {
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.welcomeDialogue .quietButton {
+  font-size: 10px;
+  margin-top: 12px;
+}
+.welcomeDialogue .submitButton {
+  background: #623b74;
+  border: 3px solid #32213d;
+  box-shadow: 3px 3px #32213d;
+}
+.trialGrid {
+  display: block;
+}
+.evidenceForm,
+.hall,
+.bench {
+  position: fixed;
+  z-index: 6;
+  top: 86px;
+  bottom: 98px;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 4px solid #32213d;
+  box-shadow: 8px 8px #26172e80;
+}
+.evidenceForm {
+  width: min(480px, calc(100vw - 40px));
+  right: 28px;
+  padding: 22px 26px;
+}
+.evidenceForm legend {
+  margin-bottom: 18px;
+  font-size: 27px;
+}
+.field {
+  margin-bottom: 15px;
+}
+.field textarea {
+  min-height: 120px;
+}
+.repoNote {
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.panelClose {
+  display: block;
+  margin: 0 0 18px auto;
+  font:
+    10px var(--font-mono),
+    monospace;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bench {
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 40px));
+  background: #fff6dc;
+  display: block;
+  color: var(--ink);
+}
+.bench > .panelClose {
+  margin: 16px 20px 0 auto;
+}
+.allRise {
+  min-height: 100%;
+  background: #29213c;
+  color: #fff5d8;
+}
+.allRise h2 {
+  font-size: clamp(48px, 7vw, 76px);
+}
+.hall {
+  width: min(900px, calc(100vw - 40px));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 22px 30px;
+  background: #fff6dc;
+}
+.hallHeader h2 {
+  font-size: 40px;
+}
+.hallHeader {
+  gap: 16px;
+}
+.error {
+  position: fixed;
+  z-index: 9;
+  top: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 40px));
+  box-shadow: 4px 4px #32213d80;
+}
+.footer {
+  position: fixed;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  display: block;
+  text-align: center;
+  padding: 2px 8px;
+  margin: 0;
+  border: 0;
+  color: #fff4df;
+  font-size: 8px;
+  text-shadow: 1px 1px #24162f;
+}
+.footer span {
+  display: none;
+}
+@media (max-width: 820px) {
+  .sceneJudge {
+    width: 65vw;
+    bottom: 29%;
+  }
+  .sceneGallery {
+    width: 40vw;
+    bottom: 9%;
+  }
+  .sceneBoard {
+    width: 22vw;
+    bottom: 28%;
+  }
+  .judgeName {
+    bottom: 27%;
+  }
+  .evidenceForm {
+    right: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .masthead {
+    min-height: 70px;
+    padding: 12px 16px;
+  }
+  .wordmark span {
+    display: none;
+  }
+  .sceneLabel {
+    top: 78px;
+    font-size: 8px;
+  }
+  .sceneJudge {
+    width: 92vw;
+    bottom: 38%;
+  }
+  .sceneGallery {
+    width: 55vw;
+    bottom: 10%;
+  }
+  .sceneBoard {
+    width: 28vw;
+    bottom: 38%;
+    right: -3%;
+  }
+  .judgeName {
+    display: none;
+  }
+  .welcomeDialogue {
+    bottom: 125px;
+    padding: 20px;
+  }
+  .worldControls {
+    bottom: 34px;
+    left: 12px;
+    right: 12px;
+    gap: 7px;
+  }
+  .worldControls button {
+    font-size: 8px;
+    line-height: 1.5;
+    padding: 9px 7px;
+    flex: 1;
+  }
+  .evidenceForm,
+  .hall,
+  .bench {
+    top: 76px;
+    bottom: 98px;
+  }
+  .evidenceForm {
+    right: 16px;
+    width: calc(100vw - 32px);
+    padding: 18px;
+  }
+  .hall {
+    padding: 18px;
+  }
+  .hallHeader h2 {
+    font-size: 29px;
+  }
+  .footer {
+    font-size: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animatedFine {
+    display: none;
+  }
+  .staticFine {
+    display: inline;
+  }
+  .courtroom *,
+  .courtroom *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

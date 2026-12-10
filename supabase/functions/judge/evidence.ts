@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises"
 import { request as httpRequest } from "node:http"
 import { request as httpsRequest } from "node:https"
 import ipaddr from "npm:ipaddr.js@2.2.0"
+import { githubRepositoryEvidence } from "./github.ts"
 
 export const EVIDENCE_LIMIT = 8_000
 
@@ -57,8 +58,38 @@ async function requestSource(url: URL, signal: AbortSignal) {
 }
 
 export async function fetchEvidence(input: string): Promise<string> {
-  let url = sourceUrl(input)
+  const url = sourceUrl(input)
   const signal = AbortSignal.timeout(10_000)
+  const repository = await githubRepositoryEvidence(url, (target, limit) =>
+    readGitHub(target, signal, limit))
+  return repository ?? await readEvidenceUrl(url, signal, EVIDENCE_LIMIT)
+}
+
+async function readGitHub(url: URL, signal: AbortSignal, limit: number): Promise<string> {
+  // This API host is fixed, unlike arbitrary evidence URLs. Never follow redirects.
+  if (url.origin !== "https://api.github.com") throw new Error("Invalid GitHub API URL")
+  const response = await fetch(url, {
+    signal, redirect: "error",
+    headers: { "User-Agent": "AI-Slop-Courtroom", Accept: "application/vnd.github+json" },
+  })
+  if (!response.ok || !response.body) throw new Error("Could not read this public GitHub repository. Try a file URL or paste code instead.")
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let result = ""
+  try {
+    while (result.length < limit) {
+      const { value, done } = await reader.read()
+      if (done) return result + decoder.decode()
+      result += decoder.decode(value, { stream: true })
+    }
+    throw new Error("Repository metadata is too large. Paste a GitHub file URL instead.")
+  } finally {
+    await reader.cancel()
+  }
+}
+
+async function readEvidenceUrl(initialUrl: URL, signal: AbortSignal, limit: number): Promise<string> {
+  let url = initialUrl
   for (let redirects = 0; redirects <= 4; redirects++) {
     const response = await requestSource(url, signal)
     const status = response.statusCode ?? 0
@@ -75,9 +106,9 @@ export async function fetchEvidence(input: string): Promise<string> {
     response.setEncoding("utf8")
     for await (const chunk of response) {
       evidence += chunk as string
-      if (evidence.length >= EVIDENCE_LIMIT) break
+      if (evidence.length >= limit) break
     }
-    return evidence.slice(0, EVIDENCE_LIMIT)
+    return evidence.slice(0, limit)
   }
   throw new Error("Too many evidence URL redirects")
 }

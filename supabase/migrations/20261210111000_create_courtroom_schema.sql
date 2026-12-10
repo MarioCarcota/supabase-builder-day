@@ -26,11 +26,7 @@ create policy "Public read access to cases"
   to anon, authenticated
   using (true);
 
-create policy "Authenticated users can insert own cases"
-  on public.cases
-  for insert
-  to authenticated
-  with check (user_id is null or user_id = auth.uid());
+-- No client write policies on cases: inserts go through the judge Edge Function via service_role.
 
 create table public.judge_notes (
   id uuid primary key default gen_random_uuid(),

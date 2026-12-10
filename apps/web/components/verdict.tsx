@@ -13,9 +13,10 @@ function CountingFine({ amount }: { amount: number }) {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
-    const startsAt = performance.now() + (reduceMotion ? 0 : 850)
+    if (reduceMotion) return
+    const startsAt = performance.now() + 850
     function tick(now: number) {
-      const progress = reduceMotion ? 1 : Math.max(0, (now - startsAt) / 1250)
+      const progress = Math.max(0, (now - startsAt) / 1250)
       setCount(fineAtProgress(amount, progress))
       if (progress < 1) frame = requestAnimationFrame(tick)
     }
@@ -24,7 +25,12 @@ function CountingFine({ amount }: { amount: number }) {
   }, [amount])
   return (
     <>
-      <span aria-hidden="true">${count.toLocaleString("en-US")}</span>
+      <span className={styles.animatedFine} aria-hidden="true">
+        ${count.toLocaleString("en-US")}
+      </span>
+      <span className={styles.staticFine} aria-hidden="true">
+        ${amount.toLocaleString("en-US")}
+      </span>
       <span className={styles.srOnly}>${amount.toLocaleString("en-US")}</span>
     </>
   )

@@ -694,6 +694,9 @@
   letter-spacing: 0.05em;
   white-space: nowrap;
 }
+.staticFine {
+  display: none;
+}
 .srOnly {
   position: absolute;
   width: 1px;
@@ -891,6 +894,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .animatedFine {
+    display: none;
+  }
+  .staticFine {
+    display: inline;
+  }
   .courtroom *,
   .courtroom *::after {
     animation: none !important;

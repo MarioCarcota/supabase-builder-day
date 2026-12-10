@@ -5,6 +5,9 @@ import type { User } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
 import type { CaseCategory, CaseRow, Json } from "@/lib/supabase/database.types"
 import { submitCase } from "@/lib/courtroom"
+import { withCourtroomBeat } from "@/lib/theatre"
+import { Verdict } from "@/components/verdict"
+import styles from "./courtroom.module.css"
 
 function readImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -26,6 +29,7 @@ export function Courtroom() {
   const [sourceUrl, setSourceUrl] = useState("")
   const [image, setImage] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
+  const [judging, setJudging] = useState(false)
   const submitting = useRef(false)
   const [error, setError] = useState("")
   const [result, setResult] = useState<Record<string, Json> | null>(null)
@@ -158,15 +162,18 @@ export function Courtroom() {
       }
       const evidenceImage =
         category === "design" && image ? await readImage(image) : undefined
-      const data = await submitCase(supabase, {
-        category,
-        defendant_name: defendantName,
-        ...(category === "design"
-          ? { evidence_image_base64: evidenceImage }
-          : { evidence_text: evidenceText, source_url: sourceUrl }),
-      })
+      setJudging(true)
+      const data = await withCourtroomBeat(
+        submitCase(supabase, {
+          category,
+          defendant_name: defendantName,
+          ...(category === "design"
+            ? { evidence_image_base64: evidenceImage }
+            : { evidence_text: evidenceText, source_url: sourceUrl }),
+        })
+      )
       setResult(data)
-      await loadCases()
+      void loadCases()
     } catch (error) {
       setError(
         error instanceof Error
@@ -176,174 +183,331 @@ export function Courtroom() {
     } finally {
       submitting.current = false
       setBusy(false)
+      setJudging(false)
     }
   }
 
   return (
-    <main>
-      <h1>AI Slop Courtroom</h1>
-      <p>Submit the evidence. Let the judge roast the slop.</p>
-      <section aria-label="GitHub account">
-        {!authReady ? (
-          <p>Checking sign-in…</p>
-        ) : user ? (
-          <>
-            <p>
-              Signed in as{" "}
-              {user.user_metadata.user_name || user.email || "GitHub defendant"}
-              .
-            </p>
-            <button type="button" onClick={signOut} disabled={busy}>
-              Sign out
-            </button>
-          </>
-        ) : (
-          <button type="button" onClick={signIn} disabled={busy}>
-            Sign in with github
-          </button>
-        )}
-      </section>
-      {error && <p role="alert">{error}</p>}
-      <form onSubmit={faceJudge} aria-label="Submit evidence">
-        <fieldset disabled={busy || !authReady || !user}>
-          <legend>Put your work on trial</legend>
-          <p>
-            <label htmlFor="defendant">Defendant name</label>
+    <main className={styles.courtroom}>
+      <div className={styles.page}>
+        <header className={styles.masthead}>
+          <a href="#main-heading" className={styles.wordmark}>
+            AI SLOP COURTROOM<span>A court of questionable jurisdiction.</span>
+          </a>
+          <section className={styles.account} aria-label="GitHub account">
+            {!authReady ? (
+              <p>Checking sign-in…</p>
+            ) : user ? (
+              <>
+                <p className={styles.identity}>
+                  {user.user_metadata.user_name ||
+                    user.email ||
+                    "GitHub defendant"}
+                </p>
+                <button
+                  className={styles.quietButton}
+                  type="button"
+                  onClick={signOut}
+                  disabled={busy}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <button
+                className={styles.loginButton}
+                type="button"
+                onClick={signIn}
+                disabled={busy}
+              >
+                Sign in with GitHub <span aria-hidden="true">↗</span>
+              </button>
+            )}
+          </section>
+        </header>
+        <section className={styles.hero} aria-labelledby="main-heading">
+          <p className={styles.eyebrow}>
+            The people v. your questionable output
+          </p>
+          <h1 id="main-heading">
+            You shipped it.
             <br />
-            <input
-              id="defendant"
-              value={defendantName}
-              onChange={(event) => setDefendantName(event.target.value)}
-              placeholder="Anonymous Coder"
-              maxLength={100}
-            />
-          </p>
+            <span>Now answer for it.</span>
+          </h1>
           <p>
-            <label htmlFor="category">Category</label>
-            <br />
-            <select
-              id="category"
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as CaseCategory)
-              }
-            >
-              <option value="code">Code</option>
-              <option value="design">Design</option>
-              <option value="text">Text</option>
-            </select>
+            Paste the evidence. Face an AI judge with no patience for slop.
+            <br className={styles.desktopBreak} /> Receive a legally
+            meaningless, emotionally devastating verdict.
           </p>
-          {category === "design" ? (
-            <p>
-              <label htmlFor="screenshot">
-                Design screenshot (PNG, JPEG, WebP, GIF; up to 5 MB)
-              </label>
-              <br />
-              <input
-                id="screenshot"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                required
-                onChange={(event) => setImage(event.target.files?.[0] ?? null)}
-              />
-            </p>
-          ) : (
-            <>
-              <p>
-                <label htmlFor="source">
-                  Public repository, file, or website URL
-                </label>
-                <br />
-                <input
-                  id="source"
-                  type="url"
-                  value={sourceUrl}
-                  onChange={(event) => setSourceUrl(event.target.value)}
-                  placeholder="https://github.com/owner/repository"
-                />
-              </p>
-              <p>
-                <label htmlFor="evidence">
-                  Or paste {category === "code" ? "code" : "text"} evidence
-                </label>
-                <br />
-                <textarea
-                  id="evidence"
-                  rows={8}
-                  cols={60}
-                  value={evidenceText}
-                  onChange={(event) => setEvidenceText(event.target.value)}
-                />
-              </p>
-            </>
-          )}
-          <p>
-            Evidence and verdicts are public. Do not submit secrets or private
-            information.
-          </p>
-          <button type="submit" disabled={!authReady || !user || busy}>
-            {busy ? "The judge is reviewing…" : "Face the Judge"}
-          </button>
-          {authReady && !user && (
-            <p>
-              Sign in with GitHub to face the judge. The gallery is open to
-              everyone.
-            </p>
-          )}
-        </fieldset>
-      </form>
-      {result && (
-        <section aria-labelledby="result-heading" aria-live="polite">
-          <h2 id="result-heading">The court&apos;s verdict</h2>
-          <pre>{JSON.stringify(result, null, 2)}</pre>
         </section>
-      )}
-      <section aria-labelledby="hall-heading">
-        <h2 id="hall-heading">Hall of Shame</h2>
-        <p>
-          {live
-            ? "Live updates connected."
-            : "Live updates reconnecting. You can refresh the list below."}{" "}
-          Highest fines first; top 100 cases.
-        </p>
-        <button type="button" onClick={() => void loadCases()}>
-          Refresh Hall of Shame
-        </button>
-        {hallLoading && <p role="status">Loading the court records…</p>}
-        {hallError && <p role="alert">{hallError}</p>}
-        {!hallLoading && !hallError && cases.length === 0 && (
-          <p>No convictions yet. The docket is suspiciously clean.</p>
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
         )}
-        <ol>
-          {cases.map((item) => (
-            <li key={item.id}>
-              <article>
-                <h3>
-                  {item.defendant_name} — $
-                  {item.fine_usd.toLocaleString("en-US")}
-                </h3>
-                <p>
-                  {item.category}: {item.verdict}
+        <div className={styles.trialGrid}>
+          <form
+            className={styles.evidenceForm}
+            onSubmit={faceJudge}
+            aria-label="Submit evidence"
+          >
+            <fieldset disabled={busy || !authReady || !user}>
+              <legend>
+                <span className={styles.eyebrow}>Exhibit A</span>Enter the
+                evidence
+              </legend>
+              <div className={styles.formRow}>
+                <p className={styles.field}>
+                  <label htmlFor="defendant">Defendant name</label>
+                  <input
+                    id="defendant"
+                    value={defendantName}
+                    onChange={(event) => setDefendantName(event.target.value)}
+                    placeholder="Anonymous Coder"
+                    maxLength={100}
+                  />
                 </p>
-                <p>{item.one_liner}</p>
-                <p>
-                  Charges:{" "}
-                  {Array.isArray(item.charges)
-                    ? item.charges
-                        .map((charge) =>
-                          typeof charge === "string"
-                            ? charge
-                            : JSON.stringify(charge)
-                        )
-                        .join("; ")
-                    : JSON.stringify(item.charges)}
+                <p className={styles.field}>
+                  <label htmlFor="category">Category</label>
+                  <select
+                    id="category"
+                    value={category}
+                    onChange={(event) =>
+                      setCategory(event.target.value as CaseCategory)
+                    }
+                  >
+                    <option value="code">Code</option>
+                    <option value="design">Design</option>
+                    <option value="text">Text</option>
+                  </select>
                 </p>
-                <p>Sentence: {item.sentence}</p>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </section>
+              </div>
+              {category === "design" ? (
+                <p className={styles.field}>
+                  <label htmlFor="screenshot">
+                    Design screenshot (PNG, JPEG, WebP, GIF; up to 5 MB)
+                  </label>
+                  <input
+                    id="screenshot"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    required
+                    onChange={(event) =>
+                      setImage(event.target.files?.[0] ?? null)
+                    }
+                  />
+                </p>
+              ) : (
+                <>
+                  <p className={styles.field}>
+                    <label htmlFor="source">
+                      Public repository, file, or website URL
+                    </label>
+                    <input
+                      id="source"
+                      type="url"
+                      value={sourceUrl}
+                      onChange={(event) => setSourceUrl(event.target.value)}
+                      placeholder="https://github.com/owner/repository"
+                    />
+                  </p>
+                  <p className={styles.field}>
+                    <label htmlFor="evidence">
+                      Or paste {category === "code" ? "code" : "text"} evidence
+                    </label>
+                    <textarea
+                      id="evidence"
+                      rows={8}
+                      cols={60}
+                      value={evidenceText}
+                      placeholder={
+                        category === "code"
+                          ? "// Your code has the right to remain silent.\n// Unfortunately, you pasted it here."
+                          : "Paste the words you would like entered into evidence…"
+                      }
+                      onChange={(event) => setEvidenceText(event.target.value)}
+                    />
+                  </p>
+                </>
+              )}
+              <p className={styles.formNote}>
+                Evidence and verdicts are public. Do not submit secrets or
+                private information.
+              </p>
+              <button
+                className={styles.submitButton}
+                type="submit"
+                disabled={!authReady || !user || busy}
+              >
+                {judging ? "Court is in session…" : "Face the Judge"}
+                <span aria-hidden="true">↗</span>
+              </button>
+              {authReady && !user && (
+                <p className={styles.signInNote}>
+                  Sign in with GitHub above to take the stand.
+                  <br />
+                  The gallery is open to everyone.
+                </p>
+              )}
+            </fieldset>
+          </form>
+          <div className={styles.bench} aria-busy={judging}>
+            {judging ? (
+              <section
+                className={styles.allRise}
+                role="status"
+                aria-label="All rise. The judge is reviewing your evidence."
+              >
+                <span className={styles.seal} aria-hidden="true">
+                  §
+                </span>
+                <p className={styles.eyebrow}>Silence in the courtroom</p>
+                <h2>ALL RISE.</h2>
+                <p>
+                  The judge is examining the evidence.
+                  <br />
+                  Your excuses have been entered into the shredder.
+                </p>
+                <span className={styles.loadingRule} aria-hidden="true" />
+              </section>
+            ) : result ? (
+              <Verdict key={String(result.id)} result={result} />
+            ) : (
+              <section className={styles.emptyBench}>
+                <span className={styles.seal} aria-hidden="true">
+                  §
+                </span>
+                <p className={styles.eyebrow}>The bench is waiting</p>
+                <h2>
+                  Innocent until
+                  <br />
+                  proven generated.
+                </h2>
+                <p>
+                  Code. Design. Text.
+                  <br />
+                  Nobody is above the linter.
+                </p>
+                <p className={styles.benchFootnote}>
+                  No lawyers. No appeals. No actual legal authority.
+                </p>
+              </section>
+            )}
+          </div>
+        </div>
+        <section className={styles.hall} aria-labelledby="hall-heading">
+          <div className={styles.hallHeader}>
+            <div>
+              <p className={styles.eyebrow}>A matter of public record</p>
+              <h2 id="hall-heading">
+                Hall of Shame<span>.</span>
+              </h2>
+            </div>
+            <div className={styles.hallControls}>
+              <p className={styles.liveStatus}>
+                <span data-live={live} aria-hidden="true" />
+                {live ? "Live updates connected" : "Live updates reconnecting"}
+              </p>
+              <button
+                className={styles.quietButton}
+                type="button"
+                onClick={() => void loadCases()}
+                aria-label="Refresh Hall of Shame"
+              >
+                Refresh ↻
+              </button>
+            </div>
+          </div>
+          <p className={styles.hallNote}>
+            Ranked by imaginary fine. Top 100 cases. Permanent reputational
+            damage not included.
+          </p>
+          {hallLoading && (
+            <p className={styles.hallEmpty} role="status">
+              Unsealing the court records…
+            </p>
+          )}
+          {hallError && (
+            <p className={styles.error} role="alert">
+              {hallError}
+            </p>
+          )}
+          {!hallLoading && !hallError && cases.length === 0 && (
+            <div className={styles.hallEmpty}>
+              <strong>The docket is suspiciously clean.</strong>
+              <p>
+                No cases yet. Your code could make history. Or a cautionary
+                tale.
+              </p>
+            </div>
+          )}
+          {cases.length > 0 && (
+            <div className={styles.leaderboardLabels} aria-hidden="true">
+              <span>Rank</span>
+              <span>Defendant &amp; court record</span>
+              <span>Fine</span>
+            </div>
+          )}
+          <ol className={styles.leaderboard}>
+            {cases.map((item, index) => (
+              <li key={item.id} className={styles.leaderboardRow}>
+                <span className={styles.rank} aria-label={`Rank ${index + 1}`}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <article className={styles.caseRecord}>
+                  {item.category === "design" &&
+                    item.evidence_image_url &&
+                    /^https?:\/\//i.test(item.evidence_image_url) && (
+                      // Public evidence can live on any Supabase project; a native image avoids a remote host allowlist.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className={styles.thumbnail}
+                        src={item.evidence_image_url}
+                        alt={`Design evidence submitted by ${item.defendant_name}`}
+                        loading="lazy"
+                      />
+                    )}
+                  <div className={styles.caseCopy}>
+                    <div className={styles.caseTitle}>
+                      <h3>{item.defendant_name}</h3>
+                      <span className={styles.category}>{item.category}</span>
+                    </div>
+                    <p className={styles.oneLiner}>{item.one_liner}</p>
+                    <details className={styles.caseDetails}>
+                      <summary>
+                        {item.verdict || "Case record"} · Read the charges
+                      </summary>
+                      <p>
+                        Charges:{" "}
+                        {Array.isArray(item.charges)
+                          ? item.charges
+                              .map((charge) =>
+                                typeof charge === "string"
+                                  ? charge
+                                  : JSON.stringify(charge)
+                              )
+                              .join("; ")
+                          : JSON.stringify(item.charges)}
+                      </p>
+                      <p>Sentence: {item.sentence}</p>
+                    </details>
+                  </div>
+                </article>
+                <strong className={styles.rowFine}>
+                  ${item.fine_usd.toLocaleString("en-US")}
+                </strong>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <footer className={styles.footer}>
+          <span>AI SLOP COURTROOM</span>
+          <p>
+            This is satire, not a code audit or legal advice. The judge can be
+            wrong. The fine is fictional.
+          </p>
+        </footer>
+      </div>
     </main>
   )
 }

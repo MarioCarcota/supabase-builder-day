@@ -170,13 +170,17 @@ export function Courtroom() {
       setJudging(true)
       setActivePanel(null)
       const data = await withCourtroomBeat(
-        submitCase(supabase, {
-          category,
-          defendant_name: defendantName,
-          ...(category === "design"
-            ? { evidence_image_base64: evidenceImage }
-            : { evidence_text: evidenceText, source_url: sourceUrl }),
-        })
+        submitCase(
+          supabase,
+          {
+            category,
+            defendant_name: defendantName,
+            ...(category === "design"
+              ? { evidence_image_base64: evidenceImage }
+              : { evidence_text: evidenceText, source_url: sourceUrl }),
+          },
+          category === "design" ? (image ?? undefined) : undefined
+        )
       )
       setResult(data)
       void loadCases()

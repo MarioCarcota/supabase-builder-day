@@ -4,6 +4,7 @@ import {
   buildJudgeRequest,
   publicJudgeResult,
   submitCase,
+  uploadDesignEvidence,
 } from "./courtroom.ts"
 
 const input = {
@@ -149,4 +150,70 @@ test("surfaces a judge function error without creating a local conviction", asyn
     invokeError: { message: "function unavailable" },
   })
   await assert.rejects(submitCase(client, input), /function unavailable/)
+})
+
+test("design uploads use a user-owned random path and pass both URL and base64 to the judge", async () => {
+  const { client, calls } = fakeSupabase()
+  let uploadedPath
+  const publicUrl =
+    "https://court.supabase.co/storage/v1/object/public/evidence/real-user/image.png"
+  client.storage = {
+    from: (bucket) => {
+      assert.equal(bucket, "evidence")
+      return {
+        upload: async (path, image, options) => {
+          uploadedPath = path
+          assert.match(path, /^real-user\/[a-f0-9-]+\.png$/)
+          assert.equal(path.includes("private-filename"), false)
+          assert.equal(image.type, "image/png")
+          assert.equal(options.upsert, false)
+          return { error: null }
+        },
+        getPublicUrl: (path) => {
+          assert.equal(path, uploadedPath)
+          return { data: { publicUrl } }
+        },
+      }
+    },
+  }
+  await submitCase(
+    client,
+    {
+      ...input,
+      category: "design",
+      evidence_image_base64: "data:image/png;base64,AAAA",
+    },
+    new File(["png"], "private-filename.png", { type: "image/png" })
+  )
+  assert.equal(calls[1].body.evidence_image_url, publicUrl)
+  assert.equal(
+    calls[1].body.evidence_image_base64,
+    "data:image/png;base64,AAAA"
+  )
+})
+
+test("upload validation and storage failures prevent a judge request", async () => {
+  const { client, calls } = fakeSupabase()
+  await assert.rejects(
+    uploadDesignEvidence(
+      client,
+      new File(["x"], "file.svg", { type: "image/svg+xml" }),
+      "real-user"
+    ),
+    /screenshot/
+  )
+  client.storage = {
+    from: () => ({
+      upload: async () => ({ error: { message: "Storage unavailable" } }),
+    }),
+  }
+  await assert.rejects(
+    submitCase(
+      client,
+      { ...input, category: "design", evidence_image_base64: "AAAA" },
+      new File(["x"], "file.png", { type: "image/png" })
+    ),
+    /Storage unavailable/
+  )
+  assert.equal(calls.length, 1)
 })

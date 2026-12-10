@@ -66,7 +66,7 @@ Deno.test("judge forces a tool, matches cleaned charges, and keeps judge notes p
     const payload = JSON.parse(String(init?.body))
     if (url.hostname === "openrouter.ai") {
       strictEqual(authorization, "Bearer test-key")
-      strictEqual(payload.model, "anthropic/claude-sonnet-4.5")
+      strictEqual(payload.model, "mistralai/ministral-3b-2512")
       strictEqual(payload.max_tokens, 500)
       deepStrictEqual(payload.tool_choice, {
         type: "function",
@@ -127,7 +127,9 @@ Deno.test("judge forces a tool, matches cleaned charges, and keeps judge notes p
 Deno.test("judge submits an OpenRouter image part and does not save an invented charge", async () => {
   const calls: string[] = []
   await withMockFetch(async (input, init) => {
-    calls.push(new URL(input.toString()).pathname)
+    const url = new URL(input.toString())
+    calls.push(url.pathname)
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "verified-user" })
     const payload = JSON.parse(String(init?.body))
     strictEqual(payload.model, "provider/test-model")
     deepStrictEqual(payload.messages[1].content, [
@@ -140,16 +142,17 @@ Deno.test("judge submits an OpenRouter image part and does not save an invented 
     const response = await handleJudge(request({
       category: "design",
       evidence_image_base64: "iVBORw0KGgo=",
-    }))
+    }, "Bearer verified-token"))
     strictEqual(response.status, 502)
     deepStrictEqual(await response.json(), { error: "OpenRouter returned no valid charges for this category" })
-    deepStrictEqual(calls, ["/api/v1/chat/completions"])
+    deepStrictEqual(calls, ["/auth/v1/user", "/api/v1/chat/completions"])
   })
 })
 
 Deno.test("judge saves and returns a zero fine when a case is dismissed", async () => {
   await withMockFetch(async (input, init) => {
     const url = new URL(input.toString())
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "verified-user" })
     if (url.hostname === "openrouter.ai") {
       return toolResponse({ ...publicVerdict, ...privateNote, verdict: "CASE DISMISSED" })
     }
@@ -162,7 +165,7 @@ Deno.test("judge saves and returns a zero fine when a case is dismissed", async 
     if (url.pathname === "/rest/v1/judge_notes") return new Response(null, { status: 201 })
     throw new Error(`Unexpected request: ${url}`)
   }, async () => {
-    const response = await handleJudge(request({ category: "code", evidence_text: "Evidence" }))
+    const response = await handleJudge(request({ category: "code", evidence_text: "Evidence" }, "Bearer verified-token"))
     strictEqual(response.status, 200)
     const verdict = await response.json()
     strictEqual(verdict.verdict, "CASE DISMISSED")
@@ -170,13 +173,55 @@ Deno.test("judge saves and returns a zero fine when a case is dismissed", async 
   })
 })
 
+Deno.test("judge rejects signed-out callers before making any upstream request", async () => {
+  const calls: string[] = []
+  await withMockFetch(async (input) => {
+    const url = new URL(input.toString())
+    calls.push(url.pathname)
+    throw new Error(`Unexpected request: ${url}`)
+  }, async () => {
+    for (const [token, apiKey] of [[null, null], ["legacy.anon.key", "legacy.anon.key"], ["sb_publishable_example", null]]) {
+      const submission = request({ category: "code", evidence_text: "Evidence" }, token ? `Bearer ${token}` : undefined)
+      if (apiKey) submission.headers.set("apikey", apiKey)
+      const response = await handleJudge(submission)
+      strictEqual(response.status, 401)
+      deepStrictEqual(await response.json(), { error: "Sign in with GitHub to face the judge" })
+    }
+    deepStrictEqual(calls, [])
+  })
+})
+
+Deno.test("judge rejects invalid and anonymous user JWTs", async () => {
+  const calls: string[] = []
+  await withMockFetch(async (input, init) => {
+    const url = new URL(input.toString())
+    calls.push(url.pathname)
+    if (new Headers(init?.headers).get("Authorization") === "Bearer anonymous.user.jwt") {
+      return Response.json({ id: "anonymous-user", is_anonymous: true })
+    }
+    return Response.json({ message: "Invalid JWT" }, { status: 401 })
+  }, async () => {
+    for (const token of ["invalid.user.jwt", "anonymous.user.jwt"]) {
+      const submission = request({ category: "code", evidence_text: "Evidence" }, `Bearer ${token}`)
+      submission.headers.set("apikey", "sb_publishable_example")
+      const response = await handleJudge(submission)
+      strictEqual(response.status, 401)
+      deepStrictEqual(await response.json(), { error: "Sign in with GitHub to face the judge" })
+    }
+    deepStrictEqual(calls, ["/auth/v1/user", "/auth/v1/user"])
+  })
+})
+
 Deno.test("judge supports browser preflight and reports a missing key", async () => {
-  await withMockFetch(() => Promise.reject(new Error("Unexpected fetch")), async () => {
+  await withMockFetch(async (input) => {
+    strictEqual(new URL(input.toString()).pathname, "/auth/v1/user")
+    return Response.json({ id: "verified-user" })
+  }, async () => {
     Deno.env.delete("OPENROUTER_API_KEY")
     const preflight = await handleJudge(new Request(env.SUPABASE_URL, { method: "OPTIONS" }))
     strictEqual(preflight.status, 200)
     strictEqual(preflight.headers.get("Access-Control-Allow-Origin"), "*")
-    const response = await handleJudge(request({ category: "text", evidence_text: "Evidence" }))
+    const response = await handleJudge(request({ category: "text", evidence_text: "Evidence" }, "Bearer verified-token"))
     strictEqual(response.status, 500)
     deepStrictEqual(await response.json(), { error: "OPENROUTER_API_KEY is not configured" })
   })

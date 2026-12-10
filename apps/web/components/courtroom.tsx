@@ -8,6 +8,7 @@ import type { CaseCategory, CaseRow, Json } from "@/lib/supabase/database.types"
 import { submitCase } from "@/lib/courtroom"
 import { isPublicEvidenceImageUrl, withCourtroomBeat } from "@/lib/theatre"
 import { Verdict } from "@/components/verdict"
+import { RepoPicker } from "@/components/repo-picker"
 import styles from "./courtroom.module.css"
 
 function readImage(file: File): Promise<string> {
@@ -25,6 +26,9 @@ export function Courtroom() {
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [category, setCategory] = useState<CaseCategory>("code")
+  const [activePanel, setActivePanel] = useState<
+    "welcome" | "evidence" | "hall" | null
+  >("welcome")
   const [defendantName, setDefendantName] = useState("")
   const [evidenceText, setEvidenceText] = useState("")
   const [sourceUrl, setSourceUrl] = useState("")
@@ -164,6 +168,7 @@ export function Courtroom() {
       const evidenceImage =
         category === "design" && image ? await readImage(image) : undefined
       setJudging(true)
+      setActivePanel(null)
       const data = await withCourtroomBeat(
         submitCase(supabase, {
           category,
@@ -176,6 +181,7 @@ export function Courtroom() {
       setResult(data)
       void loadCases()
     } catch (error) {
+      setActivePanel("evidence")
       setError(
         error instanceof Error
           ? error.message
@@ -226,25 +232,7 @@ export function Courtroom() {
             )}
           </section>
         </header>
-        <section className={styles.hero} aria-labelledby="main-heading">
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>
-              The people v. your questionable output
-            </p>
-            <h1 id="main-heading">
-              You shipped it.
-              <br />
-              <span>Now answer for it.</span>
-            </h1>
-            <p>
-              Paste the evidence. Face an AI judge with no patience for slop.
-              <br className={styles.desktopBreak} /> Receive a legally
-              meaningless, emotionally devastating verdict.
-            </p>
-            <a className={styles.heroLink} href="#evidence-form">
-              Enter the courtroom <span aria-hidden="true">→</span>
-            </a>
-          </div>
+        <section className={styles.hero} aria-label="The courtroom">
           <div className={styles.courtScene} aria-hidden="true">
             <span className={styles.sceneLabel}>COURT IS IN SESSION</span>
             <Image
@@ -279,6 +267,70 @@ export function Courtroom() {
             </span>
           </div>
         </section>
+        <nav className={styles.worldControls} aria-label="Courtroom stations">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setActivePanel("hall")}
+          >
+            Hall of Shame
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setActivePanel(user ? "evidence" : "welcome")}
+          >
+            Approach the bench
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setActivePanel("evidence")}
+          >
+            Evidence board
+          </button>
+        </nav>
+        {activePanel === "welcome" && (
+          <section
+            className={styles.welcomeDialogue}
+            aria-labelledby="main-heading"
+          >
+            <p className={styles.eyebrow}>The honorable Judge Null presiding</p>
+            <h1 id="main-heading">AI SLOP COURTROOM</h1>
+            <p>
+              Innocent until proven generated. Bring your code, design, or text
+              to the stand.
+            </p>
+            {user ? (
+              <button
+                className={styles.submitButton}
+                type="button"
+                onClick={() => setActivePanel("evidence")}
+              >
+                Choose your evidence <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <button
+                className={styles.submitButton}
+                type="button"
+                disabled={!authReady || busy}
+                onClick={signIn}
+              >
+                {authReady
+                  ? "Sign in with GitHub to begin"
+                  : "Opening the courtroom…"}
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
+            <button
+              className={styles.quietButton}
+              type="button"
+              onClick={() => setActivePanel("hall")}
+            >
+              Just here to watch? Visit the Hall of Shame
+            </button>
+          </section>
+        )}
         {error && (
           <p className={styles.error} role="alert">
             {error}
@@ -290,7 +342,17 @@ export function Courtroom() {
             className={styles.evidenceForm}
             onSubmit={faceJudge}
             aria-label="Submit evidence"
+            hidden={activePanel !== "evidence"}
           >
+            <button
+              className={styles.panelClose}
+              type="button"
+              disabled={busy}
+              onClick={() => setActivePanel("welcome")}
+              aria-label="Close evidence board"
+            >
+              Back to court ×
+            </button>
             <fieldset disabled={busy || !authReady || !user}>
               <legend>
                 <span className={styles.eyebrow}>Exhibit A</span>Enter the
@@ -339,6 +401,16 @@ export function Courtroom() {
                 </p>
               ) : (
                 <>
+                  {category === "code" && (
+                    <RepoPicker
+                      username={
+                        user?.user_metadata.user_name ||
+                        user?.user_metadata.preferred_username
+                      }
+                      value={sourceUrl}
+                      onSelect={setSourceUrl}
+                    />
+                  )}
                   <p className={styles.field}>
                     <label htmlFor="source">
                       Public repository, file, or website URL
@@ -391,7 +463,20 @@ export function Courtroom() {
               )}
             </fieldset>
           </form>
-          <div className={styles.bench} aria-busy={judging}>
+          <div
+            className={styles.bench}
+            aria-busy={judging}
+            hidden={activePanel !== null || (!judging && !result)}
+          >
+            {!judging && (
+              <button
+                className={styles.panelClose}
+                type="button"
+                onClick={() => setActivePanel("welcome")}
+              >
+                Back to court ×
+              </button>
+            )}
             {judging ? (
               <section
                 className={styles.allRise}
@@ -445,7 +530,18 @@ export function Courtroom() {
             )}
           </div>
         </div>
-        <section className={styles.hall} aria-labelledby="hall-heading">
+        <section
+          className={styles.hall}
+          aria-labelledby="hall-heading"
+          hidden={activePanel !== "hall"}
+        >
+          <button
+            className={styles.panelClose}
+            type="button"
+            onClick={() => setActivePanel("welcome")}
+          >
+            Back to court ×
+          </button>
           <div className={styles.hallHeader}>
             <div>
               <p className={styles.eyebrow}>A matter of public record</p>

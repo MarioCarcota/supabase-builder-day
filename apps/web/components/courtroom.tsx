@@ -36,6 +36,7 @@ export function Courtroom() {
   const [busy, setBusy] = useState(false)
   const [judging, setJudging] = useState(false)
   const submitting = useRef(false)
+  const evidenceError = useRef<HTMLParagraphElement>(null)
   const [error, setError] = useState("")
   const [result, setResult] = useState<Record<string, Json> | null>(null)
   const [cases, setCases] = useState<CaseRow[]>([])
@@ -151,7 +152,6 @@ export function Courtroom() {
     submitting.current = true
     setBusy(true)
     setError("")
-    setResult(null)
     try {
       if (
         category === "design" &&
@@ -191,6 +191,10 @@ export function Courtroom() {
           ? error.message
           : "The court is unavailable. Please try again."
       )
+      requestAnimationFrame(() => {
+        evidenceError.current?.focus()
+        evidenceError.current?.scrollIntoView({ block: "nearest" })
+      })
     } finally {
       submitting.current = false
       setBusy(false)
@@ -368,6 +372,8 @@ export function Courtroom() {
               <p
                 className={`${styles.error} ${styles.panelError}`}
                 role="alert"
+                ref={evidenceError}
+                tabIndex={-1}
               >
                 {error}
               </p>

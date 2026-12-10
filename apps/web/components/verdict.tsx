@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, type CSSProperties } from "react"
+import Image from "next/image"
 import type { Json } from "@/lib/supabase/database.types"
 import { fineAtProgress } from "@/lib/theatre"
 import styles from "./courtroom.module.css"
@@ -56,6 +57,16 @@ export function Verdict({ result }: { result: Record<string, Json> }) {
           Case {String(result.id).slice(0, 8)}
         </p>
       </div>
+      <Image
+        className={styles.verdictReaction}
+        src={
+          dismissed ? "/court/judge-dismissed.webp" : "/court/judge-guilty.webp"
+        }
+        alt=""
+        width={500}
+        height={400}
+        unoptimized
+      />
       <h2 id="verdict-heading" className={styles.srOnly}>
         {dismissed ? "Case dismissed" : "Guilty"}
       </h2>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { User } from "@supabase/supabase-js"
+import Image from "next/image"
 import { createClient } from "@/lib/supabase/client"
 import type { CaseCategory, CaseRow, Json } from "@/lib/supabase/database.types"
 import { submitCase } from "@/lib/courtroom"
@@ -226,19 +227,57 @@ export function Courtroom() {
           </section>
         </header>
         <section className={styles.hero} aria-labelledby="main-heading">
-          <p className={styles.eyebrow}>
-            The people v. your questionable output
-          </p>
-          <h1 id="main-heading">
-            You shipped it.
-            <br />
-            <span>Now answer for it.</span>
-          </h1>
-          <p>
-            Paste the evidence. Face an AI judge with no patience for slop.
-            <br className={styles.desktopBreak} /> Receive a legally
-            meaningless, emotionally devastating verdict.
-          </p>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>
+              The people v. your questionable output
+            </p>
+            <h1 id="main-heading">
+              You shipped it.
+              <br />
+              <span>Now answer for it.</span>
+            </h1>
+            <p>
+              Paste the evidence. Face an AI judge with no patience for slop.
+              <br className={styles.desktopBreak} /> Receive a legally
+              meaningless, emotionally devastating verdict.
+            </p>
+            <a className={styles.heroLink} href="#evidence-form">
+              Enter the courtroom <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div className={styles.courtScene} aria-hidden="true">
+            <span className={styles.sceneLabel}>COURT IS IN SESSION</span>
+            <Image
+              className={styles.sceneJudge}
+              src="/court/judge-bench.webp"
+              alt=""
+              width={900}
+              height={514}
+              preload
+              unoptimized
+            />
+            <Image
+              className={styles.sceneGallery}
+              src="/court/gallery.webp"
+              alt=""
+              width={680}
+              height={614}
+              unoptimized
+            />
+            <Image
+              className={styles.sceneBoard}
+              src="/court/evidence-board.webp"
+              alt=""
+              width={278}
+              height={380}
+              unoptimized
+            />
+            <span className={styles.judgeName}>
+              THE HONORABLE JUDGE NULL
+              <br />
+              <small>Zero tolerance. Questionable jurisdiction.</small>
+            </span>
+          </div>
         </section>
         {error && (
           <p className={styles.error} role="alert">
@@ -247,6 +286,7 @@ export function Courtroom() {
         )}
         <div className={styles.trialGrid}>
           <form
+            id="evidence-form"
             className={styles.evidenceForm}
             onSubmit={faceJudge}
             aria-label="Submit evidence"
@@ -358,9 +398,14 @@ export function Courtroom() {
                 role="status"
                 aria-label="All rise. The judge is reviewing your evidence."
               >
-                <span className={styles.seal} aria-hidden="true">
-                  §
-                </span>
+                <Image
+                  className={styles.judgeReaction}
+                  src="/court/judge-order.webp"
+                  alt=""
+                  width={500}
+                  height={323}
+                  unoptimized
+                />
                 <p className={styles.eyebrow}>Silence in the courtroom</p>
                 <h2>ALL RISE.</h2>
                 <p>
@@ -374,9 +419,14 @@ export function Courtroom() {
               <Verdict key={String(result.id)} result={result} />
             ) : (
               <section className={styles.emptyBench}>
-                <span className={styles.seal} aria-hidden="true">
-                  §
-                </span>
+                <Image
+                  className={styles.judgePortrait}
+                  src="/court/judge-neutral.webp"
+                  alt=""
+                  width={400}
+                  height={392}
+                  unoptimized
+                />
                 <p className={styles.eyebrow}>The bench is waiting</p>
                 <h2>
                   Innocent until

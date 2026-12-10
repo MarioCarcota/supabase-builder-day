@@ -111,7 +111,7 @@ ${list}`
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(30_000),
       body: JSON.stringify({
-        model: Deno.env.get("OPENROUTER_MODEL") || "anthropic/claude-sonnet-4.5",
+        model: Deno.env.get("OPENROUTER_MODEL") || "mistralai/ministral-3b-2512",
         max_tokens: 500,
         messages: [{ role: "system", content: system }, { role: "user", content }],
         tools: [{

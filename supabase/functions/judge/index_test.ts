@@ -66,7 +66,7 @@ Deno.test("judge forces a tool, matches cleaned charges, and keeps judge notes p
     const payload = JSON.parse(String(init?.body))
     if (url.hostname === "openrouter.ai") {
       strictEqual(authorization, "Bearer test-key")
-      strictEqual(payload.model, "anthropic/claude-sonnet-4.5")
+      strictEqual(payload.model, "mistralai/ministral-3b-2512")
       strictEqual(payload.max_tokens, 500)
       deepStrictEqual(payload.tool_choice, {
         type: "function",

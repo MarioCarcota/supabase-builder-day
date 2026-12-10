@@ -147,6 +147,29 @@ Deno.test("judge submits an OpenRouter image part and does not save an invented 
   })
 })
 
+Deno.test("judge saves and returns a zero fine when a case is dismissed", async () => {
+  await withMockFetch(async (input, init) => {
+    const url = new URL(input.toString())
+    if (url.hostname === "openrouter.ai") {
+      return toolResponse({ ...publicVerdict, ...privateNote, verdict: "CASE DISMISSED" })
+    }
+    if (url.pathname === "/rest/v1/cases") {
+      const payload = JSON.parse(String(init?.body))
+      strictEqual(payload.verdict, "CASE DISMISSED")
+      strictEqual(payload.fine_usd, 0)
+      return Response.json({ id: "dismissed-case" })
+    }
+    if (url.pathname === "/rest/v1/judge_notes") return new Response(null, { status: 201 })
+    throw new Error(`Unexpected request: ${url}`)
+  }, async () => {
+    const response = await handleJudge(request({ category: "code", evidence_text: "Evidence" }))
+    strictEqual(response.status, 200)
+    const verdict = await response.json()
+    strictEqual(verdict.verdict, "CASE DISMISSED")
+    strictEqual(verdict.fine_usd, 0)
+  })
+})
+
 Deno.test("judge supports browser preflight and reports a missing key", async () => {
   await withMockFetch(() => Promise.reject(new Error("Unexpected fetch")), async () => {
     Deno.env.delete("OPENROUTER_API_KEY")

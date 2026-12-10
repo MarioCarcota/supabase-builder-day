@@ -76,7 +76,7 @@ function parseVerdict(value: unknown, category: Category) {
     charges,
     verdict: value.verdict,
     sentence: value.sentence,
-    fine_usd: value.fine_usd,
+    fine_usd: value.verdict === "CASE DISMISSED" ? 0 : value.fine_usd,
     one_liner: value.one_liner,
     severity_score: value.severity_score,
     internal_note: value.internal_note,

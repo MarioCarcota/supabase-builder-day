@@ -3,8 +3,35 @@ import test from "node:test"
 import {
   COURTROOM_BEAT_MS,
   fineAtProgress,
+  isPublicEvidenceImageUrl,
   withCourtroomBeat,
 } from "./theatre.ts"
+
+test("thumbnails only load from the configured public evidence bucket", () => {
+  const project = "https://court.supabase.co"
+  assert.equal(
+    isPublicEvidenceImageUrl(
+      `${project}/storage/v1/object/public/evidence/user/image.png`,
+      project
+    ),
+    true
+  )
+  for (const value of [
+    "https://tracker.example/visitor.png",
+    "https://court.supabase.co.tracker.example/storage/v1/object/public/evidence/image.png",
+    "https://court.supabase.co@tracker.example/storage/v1/object/public/evidence/image.png",
+    `${project}/storage/v1/object/public/other/image.png`,
+    `${project}/storage/v1/object/public/evidence/../other/image.png`,
+    "javascript:alert(1)",
+  ])
+    assert.equal(isPublicEvidenceImageUrl(value, project), false)
+  assert.equal(
+    isPublicEvidenceImageUrl(
+      `${project}/storage/v1/object/public/evidence/image.png`
+    ),
+    false
+  )
+})
 
 test("a fast verdict stays behind ALL RISE for the full minimum beat", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] })

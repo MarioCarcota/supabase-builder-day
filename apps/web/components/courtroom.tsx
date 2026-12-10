@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
 import type { CaseCategory, CaseRow, Json } from "@/lib/supabase/database.types"
 import { submitCase } from "@/lib/courtroom"
-import { withCourtroomBeat } from "@/lib/theatre"
+import { isPublicEvidenceImageUrl, withCourtroomBeat } from "@/lib/theatre"
 import { Verdict } from "@/components/verdict"
 import styles from "./courtroom.module.css"
 
@@ -457,8 +457,11 @@ export function Courtroom() {
                 <article className={styles.caseRecord}>
                   {item.category === "design" &&
                     item.evidence_image_url &&
-                    /^https?:\/\//i.test(item.evidence_image_url) && (
-                      // Public evidence can live on any Supabase project; a native image avoids a remote host allowlist.
+                    isPublicEvidenceImageUrl(
+                      item.evidence_image_url,
+                      process.env.NEXT_PUBLIC_SUPABASE_URL
+                    ) && (
+                      // Only this project's evidence bucket is trusted to load in visitors' browsers.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         className={styles.thumbnail}

@@ -43,6 +43,29 @@ const publicVerdict = {
 }
 const privateNote = { severity_score: 5, internal_note: "The race is reproducible." }
 
+Deno.test("repository fetches use per-user OAuth only on the fixed GitHub API host", async () => {
+  let githubCalls = 0
+  const token = "test-provider-token"
+  await withMockFetch(async (input, init) => {
+    const url = new URL(input.toString())
+    strictEqual(url.origin, "https://api.github.com")
+    strictEqual(new Headers(init?.headers).get("authorization"), `Bearer ${token}`)
+    strictEqual(init?.redirect, "error")
+    githubCalls++
+    if (url.pathname.endsWith("/repo")) return Response.json({ private: false })
+    if (url.pathname.includes("/trees/")) return Response.json({ tree: [{ path: "src/index.ts", sha: "a".repeat(40), type: "blob", size: 20 }] })
+    return Response.json({ encoding: "base64", content: btoa("const actualSource = 1") })
+  }, async () => {
+    const evidence = await fetchEvidence("https://github.com/owner/repo", token)
+    match(evidence, /actualSource = 1/)
+    strictEqual(evidence.includes(token), false)
+  })
+  strictEqual(githubCalls, 3)
+  await withMockFetch(async () => Response.json({ private: true }), async () => {
+    await rejects(fetchEvidence("https://github.com/owner/repo", token), /Only public repositories/)
+  })
+})
+
 function toolResponse(verdict: unknown) {
   return Response.json({
     choices: [{ message: { tool_calls: [{

@@ -124,11 +124,31 @@ export async function submitCase(
     input.category === "design" && designImage
       ? await uploadDesignEvidence(supabase, designImage, user.id)
       : undefined
+  // GitHub's anonymous quota is shared by every request from the Edge IP.
+  // Forward this user's OAuth token only to our judge, never save it as evidence.
+  let githubAccessToken: string | undefined
+  const source = input.source_url ? new URL(input.source_url.trim()) : null
+  if (
+    source?.hostname === "github.com" &&
+    source.pathname.split("/").filter(Boolean).length === 2
+  ) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+    githubAccessToken = session?.provider_token ?? undefined
+    if (!githubAccessToken)
+      throw new Error(
+        "Reconnect GitHub by signing out and back in, then retry this repository. Your GitHub API connection has expired."
+      )
+  }
   const { data, error } = await supabase.functions.invoke("judge", {
-    body: buildJudgeRequest(
-      { ...input, ...(imageUrl ? { evidence_image_url: imageUrl } : {}) },
-      count ?? 0
-    ),
+    body: {
+      ...buildJudgeRequest(
+        { ...input, ...(imageUrl ? { evidence_image_url: imageUrl } : {}) },
+        count ?? 0
+      ),
+      ...(githubAccessToken ? { github_access_token: githubAccessToken } : {}),
+    },
   })
   if (error) {
     let message = error.message

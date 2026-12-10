@@ -57,20 +57,22 @@ async function requestSource(url: URL, signal: AbortSignal) {
   })
 }
 
-export async function fetchEvidence(input: string): Promise<string> {
+export async function fetchEvidence(input: string, githubToken?: string): Promise<string> {
   const url = sourceUrl(input)
   const signal = AbortSignal.timeout(10_000)
   const repository = await githubRepositoryEvidence(url, (target, limit) =>
-    readGitHub(target, signal, limit))
+    readGitHub(target, signal, limit, githubToken), Boolean(githubToken))
   return repository ?? await readEvidenceUrl(url, signal, EVIDENCE_LIMIT)
 }
 
-async function readGitHub(url: URL, signal: AbortSignal, limit: number): Promise<string> {
+async function readGitHub(url: URL, signal: AbortSignal, limit: number, githubToken?: string): Promise<string> {
   // This API host is fixed, unlike arbitrary evidence URLs. Never follow redirects.
   if (url.origin !== "https://api.github.com") throw new Error("Invalid GitHub API URL")
   const response = await fetch(url, {
     signal, redirect: "error",
-    headers: { "User-Agent": "AI-Slop-Courtroom", Accept: "application/vnd.github+json" },
+    headers: { "User-Agent": "AI-Slop-Courtroom", Accept: "application/vnd.github+json",
+      ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
+    },
   })
   if (!response.ok || !response.body) throw new Error("Could not read this public GitHub repository. Try a file URL or paste code instead.")
   const reader = response.body.getReader()

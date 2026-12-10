@@ -2,6 +2,7 @@
 export async function githubRepositoryEvidence(
   url: URL,
   read: (url: URL, limit: number) => Promise<string>,
+  authenticated = false,
 ): Promise<string | null> {
   if (url.hostname !== "github.com") return null
   const parts = url.pathname.replace(/\/$/, "").split("/").slice(1)
@@ -12,6 +13,11 @@ export async function githubRepositoryEvidence(
     throw new Error("Invalid GitHub repository URL")
   }
   const api = `https://api.github.com/repos/${owner}/${repo}`
+  // OAuth fixes the shared-IP quota, but must not expand this public court to private repos.
+  if (authenticated) {
+    const repository = JSON.parse(await read(new URL(api), 50_000))
+    if (repository.private !== false) throw new Error("Only public repositories can appear in court")
+  }
   const tree = JSON.parse(await read(new URL(`${api}/git/trees/HEAD?recursive=1`), 1_000_000))
   if (!Array.isArray(tree.tree)) throw new Error("Could not read the repository source tree")
   const files = tree.tree.filter((file: { type?: string; path?: string; size?: number; sha?: string }) =>

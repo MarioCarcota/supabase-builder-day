@@ -186,7 +186,7 @@ export async function handleJudge(request: Request): Promise<Response> {
     let evidence = typeof body.evidence_text === "string" ? body.evidence_text : ""
     if (sourceUrl) {
       try {
-        evidence = await fetchEvidence(sourceUrl)
+        evidence = await fetchEvidence(sourceUrl, typeof body.github_access_token === "string" ? body.github_access_token : undefined)
       } catch {
         throw new RequestError(422, "Could not fetch evidence from the source URL")
       }

@@ -217,3 +217,25 @@ test("upload validation and storage failures prevent a judge request", async () 
   )
   assert.equal(calls.length, 1)
 })
+
+test("repository trials use the user's GitHub provider token without exposing it in the verdict", async () => {
+  const { client, calls } = fakeSupabase()
+  client.auth.getSession = async () => ({
+    data: { session: { provider_token: "test-provider-token" } },
+  })
+  const result = await submitCase(client, {
+    ...input,
+    source_url: "https://github.com/owner/repo",
+  })
+  assert.equal(calls[1].body.github_access_token, "test-provider-token")
+  assert.equal(result.github_access_token, undefined)
+  client.auth.getSession = async () => ({ data: { session: {} } })
+  await assert.rejects(
+    submitCase(client, {
+      ...input,
+      source_url: "https://github.com/owner/repo",
+    }),
+    /Reconnect GitHub/
+  )
+  assert.equal(calls.filter((call) => call.name === "judge").length, 1)
+})

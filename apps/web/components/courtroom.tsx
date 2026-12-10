@@ -205,7 +205,7 @@ export function Courtroom() {
       </section>
       {error && <p role="alert">{error}</p>}
       <form onSubmit={faceJudge} aria-label="Submit evidence">
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy || !authReady || !user}>
           <legend>Put your work on trial</legend>
           <p>
             <label htmlFor="defendant">Defendant name</label>
